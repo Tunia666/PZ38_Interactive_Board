@@ -1,0 +1,1 @@
+document.getElementById('theme').onclick=()=>document.body.classList.toggle('dark'); let i=1; document.getElementById('add').onclick=()=>{const d=document.createElement('div'); d.className='box'; d.textContent='Блок '+(i++); document.getElementById('out').appendChild(d);};
