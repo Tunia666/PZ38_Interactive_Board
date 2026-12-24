@@ -11,15 +11,71 @@ function updateCount() {
   count.textContent = list.querySelectorAll(".fav-button.is-favorite").length;
 }
 
-// Задание 1. На input в searchInput переберите .idea-card через querySelectorAll().
-// Сравните data-title с запросом в нижнем регистре и переключите is-hidden.
+searchInput.addEventListener("input", () => {
+  const query = searchInput.value.trim().toLowerCase();
+  const cards = list.querySelectorAll(".idea-card");
+  let visibleCount = 0;
 
-// Задание 2. На keydown в searchInput обработайте Escape:
-// очистите поле и вызовите обновление поиска (можно dispatchEvent(new Event("input"))).
+  for (const card of cards) {
+    const title = (card.dataset.title || "").toLowerCase();
+    const isMatch = title.includes(query);
+    card.classList.toggle("is-hidden", !isMatch);
+    if (isMatch) visibleCount += 1;
+  }
 
-// Задание 3. На submit формы создайте li.idea-card, span и button.fav-button.
-// Запишите data-title, добавьте в список и очистите поле.
-// Обновите фильтр, чтобы новая карточка сразу отображалась корректно.
+  if (status) {
+    status.textContent =
+      visibleCount > 0
+        ? `Показано идей: ${visibleCount}`
+        : "По вашему запросу ничего не найдено.";
+  }
+});
 
-// Задание 4. Подключите один click к list. Найдите .fav-button через closest().
-// Переключите is-favorite, aria-pressed и символ ☆ / ★. Вызовите updateCount().
+searchInput.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    searchInput.value = "";
+    searchInput.dispatchEvent(new Event("input"));
+  }
+});
+
+ideaForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const title = ideaInput.value.trim();
+
+  if (title === "") {
+    if (status) status.textContent = "Введите текст идеи.";
+    return;
+  }
+
+  const card = document.createElement("li");
+  card.className = "idea-card";
+  card.dataset.title = title;
+
+  const textSpan = document.createElement("span");
+  textSpan.textContent = title;
+
+  const favButton = document.createElement("button");
+  favButton.type = "button";
+  favButton.className = "fav-button";
+  favButton.setAttribute("aria-pressed", "false");
+  favButton.textContent = "☆";
+
+  card.append(textSpan, favButton);
+  list.append(card);
+
+  ideaInput.value = "";
+  searchInput.dispatchEvent(new Event("input"));
+  if (status) status.textContent = `Идея «${title}» добавлена.`;
+});
+
+list.addEventListener("click", (event) => {
+  const favButton = event.target.closest(".fav-button");
+  if (!favButton) return;
+
+  const isFavorite = favButton.classList.toggle("is-favorite");
+  favButton.setAttribute("aria-pressed", String(isFavorite));
+  favButton.textContent = isFavorite ? "★" : "☆";
+  updateCount();
+});
+
+updateCount();
